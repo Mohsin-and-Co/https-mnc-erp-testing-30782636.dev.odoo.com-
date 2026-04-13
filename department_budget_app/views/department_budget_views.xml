@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_department_budget_search" model="ir.ui.view">
+        <field name="name">department.budget.search</field>
+        <field name="model">department.budget</field>
+        <field name="arch" type="xml">
+            <search string="Department Budgets">
+                <field name="name"/>
+                <field name="department_code"/>
+                <field name="fiscal_year"/>
+                <field name="state"/>
+                <field name="prepared_by_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_code'}"/>
+                    <filter name="group_fiscal_year" string="Fiscal Year" context="{'group_by': 'fiscal_year'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_department_budget_tree" model="ir.ui.view">
+        <field name="name">department.budget.tree</field>
+        <field name="model">department.budget</field>
+        <field name="arch" type="xml">
+            <tree string="Department Budgets">
+                <field name="name"/>
+                <field name="department_code"/>
+                <field name="fiscal_year"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="prepared_by_id"/>
+                <field name="state"/>
+                <field name="total_planned_amount" widget="monetary"/>
+                <field name="total_actual_amount" widget="monetary"/>
+                <field name="total_variance_amount" widget="monetary"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_department_budget_form" model="ir.ui.view">
+        <field name="name">department.budget.form</field>
+        <field name="model">department.budget</field>
+        <field name="arch" type="xml">
+            <form string="Department Budget">
+                <header>
+                    <button
+                        name="action_submit"
+                        type="object"
+                        string="Submit to Accounts"
+                        class="oe_highlight"
+                        invisible="state != 'draft'"
+                    />
+                    <button
+                        name="action_approve"
+                        type="object"
+                        string="Approve"
+                        class="oe_highlight"
+                        groups="department_budget_app.group_department_budget_accounts_approver"
+                        invisible="state != 'submitted'"
+                    />
+                    <button
+                        name="action_reject"
+                        type="object"
+                        string="Reject"
+                        groups="department_budget_app.group_department_budget_accounts_approver"
+                        invisible="state != 'submitted'"
+                    />
+                    <button
+                        name="action_reset_to_draft"
+                        type="object"
+                        string="Reset to Draft"
+                        invisible="state == 'draft'"
+                    />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            type="object"
+                            name="action_view_purchase_orders"
+                            class="oe_stat_button"
+                            icon="fa-shopping-cart"
+                        >
+                            <div class="o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="purchase_order_count"/>
+                                </span>
+                                <span class="o_stat_text">Purchase Orders</span>
+                            </div>
+                        </button>
+                        <button
+                            type="object"
+                            name="action_view_sale_orders"
+                            class="oe_stat_button"
+                            icon="fa-line-chart"
+                        >
+                            <div class="o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="sale_order_count"/>
+                                </span>
+                                <span class="o_stat_text">Sales Orders</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="department_code" readonly="state != 'draft'"/>
+                            <field name="fiscal_year" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="prepared_by_id" readonly="1"/>
+                            <field name="submission_date" readonly="1"/>
+                            <field name="approved_by_id" readonly="1"/>
+                            <field name="approval_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Budget Lines">
+                            <field name="line_ids" readonly="state not in ['draft', 'rejected']">
+                                <tree editable="bottom" string="Budget Lines">
+                                    <field name="name"/>
+                                    <field name="account_id"/>
+                                    <field name="analytic_account_id"/>
+                                    <field name="planned_amount" widget="monetary"/>
+                                    <field name="actual_amount" widget="monetary"/>
+                                    <field name="variance_amount" widget="monetary" readonly="1"/>
+                                    <field name="purchase_order_ids" widget="many2many_tags"/>
+                                    <field name="sale_order_ids" widget="many2many_tags"/>
+                                    <field name="notes"/>
+                                </tree>
+                                <form string="Budget Line">
+                                    <group>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="account_id"/>
+                                            <field name="analytic_account_id"/>
+                                        </group>
+                                        <group>
+                                            <field name="planned_amount"/>
+                                            <field name="actual_amount"/>
+                                            <field name="variance_amount" readonly="1"/>
+                                        </group>
+                                    </group>
+                                    <group>
+                                        <field name="purchase_order_ids" widget="many2many_tags"/>
+                                        <field name="sale_order_ids" widget="many2many_tags"/>
+                                        <field name="notes"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Summary">
+                            <group>
+                                <group>
+                                    <field name="total_planned_amount" widget="monetary" readonly="1"/>
+                                    <field name="total_actual_amount" widget="monetary" readonly="1"/>
+                                    <field name="total_variance_amount" widget="monetary" readonly="1"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="notes" placeholder="Any remarks from department or accounts team..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_department_budget" model="ir.actions.act_window">
+        <field name="name">Department Budgets</field>
+        <field name="res_model">department.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_department_budget_search"/>
+        <field name="context">{'search_default_group_department': 1}</field>
+    </record>
+
+    <record id="action_department_budget_it" model="ir.actions.act_window">
+        <field name="name">IT Department Budget</field>
+        <field name="res_model">department.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_department_budget_search"/>
+        <field name="domain">[('department_code', '=', 'it')]</field>
+        <field name="context">{'default_department_code': 'it'}</field>
+    </record>
+
+    <record id="action_department_budget_hr" model="ir.actions.act_window">
+        <field name="name">HR Department Budget</field>
+        <field name="res_model">department.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_department_budget_search"/>
+        <field name="domain">[('department_code', '=', 'hr')]</field>
+        <field name="context">{'default_department_code': 'hr'}</field>
+    </record>
+
+    <record id="action_department_budget_cpdrc" model="ir.actions.act_window">
+        <field name="name">CPDRC Budget</field>
+        <field name="res_model">department.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_department_budget_search"/>
+        <field name="domain">[('department_code', '=', 'cpdrc')]</field>
+        <field name="context">{'default_department_code': 'cpdrc'}</field>
+    </record>
+
+    <record id="action_department_budget_admin" model="ir.actions.act_window">
+        <field name="name">Administration Department Budget</field>
+        <field name="res_model">department.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_department_budget_search"/>
+        <field name="domain">[('department_code', '=', 'admin')]</field>
+        <field name="context">{'default_department_code': 'admin'}</field>
+    </record>
+
+    <record id="action_department_budget_finance" model="ir.actions.act_window">
+        <field name="name">Accounts &amp; Finance Budget</field>
+        <field name="res_model">department.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_department_budget_search"/>
+        <field name="domain">[('department_code', '=', 'finance')]</field>
+        <field name="context">{'default_department_code': 'finance'}</field>
+    </record>
+
+    <menuitem
+        id="menu_department_budget_root"
+        name="Department Budget"
+        sequence="10"
+        groups="department_budget_app.group_department_budget_user,department_budget_app.group_department_budget_accounts_approver"
+    />
+
+    <menuitem
+        id="menu_department_budget_it"
+        name="IT Department"
+        parent="menu_department_budget_root"
+        action="department_budget_app.action_department_budget_it"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_department_budget_hr"
+        name="HR Department"
+        parent="menu_department_budget_root"
+        action="department_budget_app.action_department_budget_hr"
+        sequence="20"
+    />
+    <menuitem
+        id="menu_department_budget_cpdrc"
+        name="CPDRC"
+        parent="menu_department_budget_root"
+        action="department_budget_app.action_department_budget_cpdrc"
+        sequence="30"
+    />
+    <menuitem
+        id="menu_department_budget_admin"
+        name="Administration Department"
+        parent="menu_department_budget_root"
+        action="department_budget_app.action_department_budget_admin"
+        sequence="40"
+    />
+    <menuitem
+        id="menu_department_budget_finance"
+        name="Accounts &amp; Finance Department"
+        parent="menu_department_budget_root"
+        action="department_budget_app.action_department_budget_finance"
+        sequence="50"
+    />
+
+    <menuitem
+        id="menu_department_budget_all"
+        name="All Budgets"
+        parent="menu_department_budget_root"
+        action="action_department_budget"
+        groups="department_budget_app.group_department_budget_accounts_approver"
+        sequence="60"
+    />
+</odoo>
